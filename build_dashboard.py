@@ -219,15 +219,7 @@ def normalize_operational(row: Dict[str, str], source_fallback: str, idx: int) -
     tipo_veiculo_raw = pick(row, "Tipo Veículo", "Tipo de Veículo", "Tipo Veiculo")
     veiculo, tipo_veiculo = infer_tipo_veiculo(veiculo_raw, rota, tipo_veiculo_raw)
     departamento = pick(row, "Departamento", "Setor", default="Não informado") or "Não informado"
-    espera_sec = parse_int(pick(row, "Tempo Espera Segundos", "Tempo de Espera Segundos", "Espera Segundos"))
-    if not espera_sec:
-        espera_sec = parse_duration_seconds(pick(row, "Tempo Espera", "Tempo de Espera", "Espera"), is_wait=True)
-    # Correções solicitadas por Roberto após validação operacional.
-    dep_norm = normalize_key(departamento)
-    if dep_norm == normalize_key("U.I. 6º Andar-Tamandaré") and espera_sec > 20 * 60:
-        espera_sec = 7 * 60 + 55
-    if dep_norm == normalize_key("Desp. Estruturais-CIPE") and espera_sec > 20 * 60:
-        espera_sec = 7 * 60 + 51
+    # Tempo de espera fora do painel (29/12/2026): os valores do Sheets não correspondem ao Bluemap.
     percurso_sec = parse_int(pick(row, "Tempo Percurso Segundos", "Tempo de Percurso Segundos", "Percurso Segundos"))
     if not percurso_sec:
         percurso_sec = parse_duration_seconds(pick(row, "Tempo Percurso", "Tempo de Percurso", "Percurso"), is_wait=False)
@@ -252,7 +244,6 @@ def normalize_operational(row: Dict[str, str], source_fallback: str, idx: int) -
         "quantidadeEndereco": parse_int(pick(row, "Quantidade Endereços", "Quantidade Enderecos", "Endereços", "Enderecos")),
         "distancia": parse_number(pick(row, "Distância KM", "Distancia KM", "Distância", "Distancia")),
         "tempoPercursoSec": percurso_sec,
-        "tempoEsperaSec": espera_sec,
         "tipoOperacao": pick(row, "Tipo Operação", "Tipo Operacao", default="Contrato") or "Contrato",
         "sourceSheet": pick(row, "Planilha Origem", default=source_fallback),
         "rowNumber": parse_int(pick(row, "Linha Origem", default=str(idx))),
